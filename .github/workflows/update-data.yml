@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "30 22 * * 1-5"   # 22:30 UTC, after the US close on weekdays
   workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+  push:                        # also runs when the data script or stock list changes
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/update-data.yml"]
 
 permissions:
   contents: write
