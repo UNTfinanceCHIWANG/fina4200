@@ -1,0 +1,39 @@
+rules_version = '2';
+// FINA4200 Trading Lab: paste this into Firebase console > Firestore Database > Rules, then Publish.
+// Replace the email below with the Google account you will use on instructor.html.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isInstructor() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['INSTRUCTOR_EMAIL@gmail.com'];
+    }
+
+    // Public ranking rows: nickname and performance only. Any signed-in player can read them;
+    // each student can only write their own row.
+    match /classes/{code}/players/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick', 'ret', 'sharpe', 'mdd', 'asof', 'updatedAt'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 24
+        && request.resource.data.ret is number;
+      allow delete: if isInstructor();
+    }
+
+    // Private accounts: real name, positions and trades. Only the student and the instructor can read.
+    match /classes/{code}/accounts/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isInstructor());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'nick', 'market', 'state', 'updatedAt'])
+        && request.resource.data.state is string && request.resource.data.state.size() < 900000;
+      allow delete: if isInstructor();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

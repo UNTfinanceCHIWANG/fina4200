@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class ranking</title>
+<meta name="claude:search" content="Class ranking page for a classroom trading game. Shows a podium for the top three players and a table of every player's total return, Sharpe ratio and maximum drawdown, ranked by return, plus where your own account would place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site band">
+  <nav class="nav wrap" aria-label="Site">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#e4002b"/><path d="M7 23l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FINA4200 Trading Lab</span></a>
+    <a href="index.html">Home</a>
+    <a href="lab.html">Trading</a>
+    <a href="ranking.html" class="on">Ranking</a>
+    <a href="learn.html">Factor knowledge</a>
+  </nav>
+</header>
+<main class="band">
+  <div class="rk">
+    <section class="lhero" style="padding-left:0;padding-right:0">
+      <h1>Class ranking</h1>
+      <p id="rkSub">Ranked by total return since the game started. Only nicknames and performance are shown; positions and trades stay private.</p>
+    </section>
+    <div id="pod" class="pod"></div>
+    <div id="mine"></div>
+    <div class="lbcard">
+      <div class="scroll"><table id="rk"><thead><tr><th class="n">Rank</th><th>Player</th><th class="n">Return</th><th class="n">Sharpe</th><th class="n">Max drawdown</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <p class="sub" style="margin-top:14px">Positions and trades are never shown here, only each player's nickname and performance.</p>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">FINA4200 · Trading Lab for teaching. Not investment advice.</div></footer>
+<script src="config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d = 1) => v == null ? '—' : (v >= 0 ? '+' : '') + (v * 100).toFixed(d) + '%';
+const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const SAMPLE = {asof: null, sample: true, rows: [['QuantCat', .084, 1.42, -.041], ['SharpeShooters', .071, 1.65, -.028], ['MomentumMob', .066, .98, -.077], ['FamaFans', .052, 1.11, -.035], ['ValueVultures', .038, .72, -.052], ['LowVolLlamas', .031, 1.05, -.019], ['AlphaHunters', .019, .41, -.063], ['BetaBlockers', .007, .12, -.048], ['HMLheroes', -.012, -.22, -.081]].map(([nick, ret, sharpe, mdd]) => ({nick, ret, sharpe, mdd}))};
+function draw(j) {
+  const rows = j.rows.slice().sort((a, b) => b.ret - a.ret);
+  $('#rkSub').textContent = j.sample
+    ? 'Sample ranking. The real class ranking appears here once the class accounts are connected. Ranked by total return.'
+    : `Class ${j.code}, ranked by total return. Live as of ${j.asof}. Only nicknames and performance are shown.`;
+  const top = [rows[1], rows[0], rows[2]], place = ['2nd', '1st', '3rd'];
+  $('#pod').innerHTML = top.map((r, k) => r ? `<div><span class="pl">${place[k]}</span><div class="nm">${esc(r.nick)}</div><div class="rt ${cls(r.ret)}">${pct(r.ret)}</div></div>` : '<div></div>').join('');
+  $('#rk tbody').innerHTML = rows.map((r, k) => `<tr><td class="n">${k + 1}</td><td>${esc(r.nick)}</td><td class="n ${cls(r.ret)}">${pct(r.ret, 2)}</td><td class="n">${r.sharpe != null ? (+r.sharpe).toFixed(2) : '—'}</td><td class="n">${pct(r.mdd)}</td></tr>`).join('');
+  try {
+    const S = JSON.parse(localStorage.getItem('fina4200-sim-v1'));
+    if (S?.summary && !S.demo) {
+      const me = S.summary, rank = rows.filter(r => r.ret > me.ret).length + 1;
+      $('#mine').innerHTML = `<p class="note" style="border-radius:12px;margin-bottom:18px;padding:12px 16px">Your account in this browser, <b>${esc(S.nick)}</b>, is at <b class="${cls(me.ret)}">${pct(me.ret, 2)}</b> as of ${esc(me.date)}. That would place <b>#${rank}</b> on this board. </p>`;
+    }
+  } catch (e) { /* no local account */ }
+}
+const code = (() => { try { return JSON.parse(localStorage.getItem('fina4200-profile'))?.code || 'FINA4200'; } catch (e) { return 'FINA4200'; } })();
+draw(SAMPLE);
+if (window.FINA_CONFIG?.firebase?.apiKey) import('./cloud.js').then(m => m.loadRanking(code)).then(rows => {
+  if (rows && rows.length) draw({asof: new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}), live: true, code, rows});
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

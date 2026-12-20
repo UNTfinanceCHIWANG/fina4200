@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factor knowledge</title>
+<meta name="claude:search" content="A teaching page on factor investing for an investments course. It explains the CAPM and multi-factor models, the five core factors (value, size, momentum, quality, low volatility) with key papers, performance measures, and a searchable factor zoo of 212 published stock return predictors from the Open Source Asset Pricing project, with charts of publication years and t-statistics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site band">
+  <nav class="nav wrap" aria-label="Site">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#e4002b"/><path d="M7 23l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FINA4200 Trading Lab</span></a>
+    <a href="index.html">Home</a>
+    <a href="lab.html">Trading</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="learn.html" class="on">Factor knowledge</a>
+  </nav>
+</header>
+
+<main>
+<section class="band lhero">
+  <div class="wrap">
+    <h1>Factors: why some stocks earn more than others</h1>
+    <p>A factor is a characteristic, like cheapness or recent performance, that has historically predicted which stocks outperform. This page covers the models, the five factors you can trade in the lab, how to judge a strategy, and the "factor zoo" of over 200 published predictors.</p>
+    <div class="toc scroll">
+      <a href="#models">From CAPM to factor models</a><a href="#five">The five core factors</a><a href="#measure">Judging a strategy</a><a href="#zoo">The factor zoo</a><a href="#lessons">Lessons from the zoo</a>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="band sec">
+  <div class="wrap">
+    <h2>From CAPM to factor models</h2>
+    <p class="sub">The CAPM says one risk matters: exposure to the market. Decades of data found stock characteristics that the market beta does not explain, so researchers added factors.</p>
+    <div class="cgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <div class="formula">E[R<sub>i</sub>] − R<sub>f</sub> = β<sub>i</sub> (E[R<sub>m</sub>] − R<sub>f</sub>)<small>CAPM (Sharpe 1964, Lintner 1965). Expected excess return depends only on market beta.</small></div>
+      <div class="formula">R<sub>i</sub> − R<sub>f</sub> = α + β·MKT + s·SMB + h·HML + r·RMW + c·CMA + m·UMD + ε<small>Factor model regression. Fama and French (1993, 2015) plus Carhart (1997) momentum. Each slope is an exposure; α is the return the factors leave unexplained.</small></div>
+    </div>
+    <p class="sub" style="margin-top:18px">A factor portfolio is long-short: buy the stocks that score highest on a characteristic, short those that score lowest. Its return is the "premium" for that characteristic. In the lab's factor tab, the exposure bars are exactly this regression run on your strategy.</p>
+  </div>
+</section>
+
+<section id="five" class="band sec">
+  <div class="wrap">
+    <h2>The five core factors</h2>
+    <p class="sub">These are the factors you can combine in the lab. Each card says what is measured, the classic evidence, why it might pay, and what can go wrong.</p>
+    <div class="fcards">
+      <article class="fcard" id="value"><span class="tag">HML · value</span><h3>Value</h3>
+        <dl><dt>Signal</dt><dd>Book-to-market ratio: book equity divided by market value. High means cheap.</dd>
+        <dt>Evidence</dt><dd>Stattman (1980); Fama and French (1992, 1993) built HML: high minus low book-to-market.</dd>
+        <dt>Why it might pay</dt><dd>Risk: cheap firms are often distressed. Behavior: investors over-extrapolate past growth (Lakonishok, Shleifer and Vishny 1994).</dd>
+        <dt>Watch out</dt><dd>Value can lag for years. US value had a long weak stretch from about 2007 to 2020.</dd></dl></article>
+      <article class="fcard" id="size"><span class="tag">SMB · size</span><h3>Size</h3>
+        <dl><dt>Signal</dt><dd>Market capitalization. Small firms go long, large firms go short.</dd>
+        <dt>Evidence</dt><dd>Banz (1981) found small stocks beat large ones after adjusting for beta. Fama and French (1993) built SMB.</dd>
+        <dt>Why it might pay</dt><dd>Small firms are less liquid and more fragile, so investors may demand compensation.</dd>
+        <dt>Watch out</dt><dd>The size premium has been weak since it was published and is concentrated in tiny, costly-to-trade stocks.</dd></dl></article>
+      <article class="fcard" id="momentum"><span class="tag">UMD · momentum</span><h3>Momentum</h3>
+        <dl><dt>Signal</dt><dd>Return over the past 12 months, skipping the most recent month ("12-1"). The skip avoids short-term reversal.</dd>
+        <dt>Evidence</dt><dd>Jegadeesh and Titman (1993). Carhart (1997) added it as the fourth factor.</dd>
+        <dt>Why it might pay</dt><dd>Investors underreact to news, so prices adjust slowly.</dd>
+        <dt>Watch out</dt><dd>Momentum crashes when beaten-down stocks rebound sharply, as in 2009 (Daniel and Moskowitz 2016). Turnover is high.</dd></dl></article>
+      <article class="fcard" id="quality"><span class="tag">RMW · profitability</span><h3>Quality</h3>
+        <dl><dt>Signal</dt><dd>Profitability. The lab uses return on equity; research also uses gross profits to assets.</dd>
+        <dt>Evidence</dt><dd>Novy-Marx (2013) gross profitability; Fama and French (2015) RMW; Asness, Frazzini and Pedersen (2019) quality minus junk.</dd>
+        <dt>Why it might pay</dt><dd>At the same price, more profitable firms imply higher expected returns. Investors may also underprice durable profits.</dd>
+        <dt>Watch out</dt><dd>Quality tends to move opposite to value, which is why the two combine well.</dd></dl></article>
+      <article class="fcard" id="lowvol"><span class="tag">BAB · low risk</span><h3>Low vol</h3>
+        <dl><dt>Signal</dt><dd>Low realized volatility or low beta over the past year.</dd>
+        <dt>Evidence</dt><dd>Black, Jensen and Scholes (1972) found the security market line too flat. Ang, Hodrick, Xing and Zhang (2006); Frazzini and Pedersen (2014) betting against beta.</dd>
+        <dt>Why it might pay</dt><dd>Investors who can't borrow buy high-beta stocks to get more risk, bidding them up.</dd>
+        <dt>Watch out</dt><dd>Low-vol stocks lag in strong rallies and behave a bit like bonds when rates move.</dd></dl></article>
+    </div>
+    <p style="margin-top:20px"><a class="btn dark" href="lab.html#factor-lab">Try them in the factor lab</a></p>
+  </div>
+</section>
+
+<section id="measure" class="band sec">
+  <div class="wrap">
+    <h2>Judging a strategy</h2>
+    <p class="sub">High returns alone don't make a good strategy. These are the numbers the lab shows you, and what each tells you.</p>
+    <div class="cgrid">
+      <div><b>Sharpe ratio</b><span>(Return − risk-free rate) ÷ volatility. Reward per unit of total risk. The US market has averaged roughly 0.4 to 0.5 over the long run.</span></div>
+      <div><b>Alpha and its t-stat</b><span>Return not explained by factor exposures. A t-stat above 2 is the usual bar; with hundreds of factors tested, many argue for 3.</span></div>
+      <div><b>Max drawdown</b><span>The largest peak-to-trough loss. It is what investors actually feel, and what gets funds closed.</span></div>
+      <div><b>Factor exposures</b><span>Regression slopes on each factor. They tell you what you are really betting on, whatever you call the strategy.</span></div>
+      <div><b>Turnover and costs</b><span>How much of the portfolio trades at each rebalance. High-turnover strategies like momentum lose more to costs.</span></div>
+      <div><b>In-sample vs out-of-sample</b><span>A strategy tuned on past data looks better than it will be. Test on a period you didn't use to design it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="zoo" class="band sec">
+  <div class="wrap">
+    <h2>The factor zoo</h2>
+    <p class="sub">John Cochrane called it the "zoo of new factors" in his 2011 presidential address. Below are the 212 predictors that Chen and Zimmermann reproduced from published papers. Each shows the long-short return and t-stat reported in the original paper.</p>
+    <div id="zStats" class="zoohead"></div>
+    <div class="zcharts">
+      <div><h3>Papers by publication year</h3><div id="hYear" class="hist" role="img" aria-label="Number of predictors by publication year"></div><div class="hax" id="hYearAx"></div></div>
+      <div><h3>Original t-statistics</h3><div id="hT" class="hist" role="img" aria-label="Distribution of t-statistics"></div><div class="hax" id="hTAx"></div><p class="sub">Red bars clear t = 3, the hurdle Harvey, Liu and Zhu (2016) suggest after accounting for multiple testing.</p></div>
+    </div>
+    <div class="zfilters">
+      <input id="zq" type="search" placeholder="Search name, author or acronym" aria-label="Search predictors">
+      <select id="zc" aria-label="Category"><option value="">All categories</option></select>
+      <select id="zd" aria-label="Data type"><option value="">All data</option></select>
+      <select id="zs" aria-label="Sort"><option value="t">Sort by t-stat</option><option value="r">Sort by return</option><option value="y">Newest first</option><option value="cites">Most cited</option><option value="a">A to Z</option></select>
+    </div>
+    <p class="sub" id="zCount"></p>
+    <div id="zList" class="zlist"></div>
+    <div class="more"><button id="zMore" type="button">Show more</button></div>
+    <p class="cite">Source: Chen, Andrew Y. and Tom Zimmermann (2022), "Open Source Cross-Sectional Asset Pricing," <i>Critical Finance Review</i> 11(2). Signal documentation from <a href="https://www.openassetpricing.com">openassetpricing.com</a>. Returns are monthly long-short percentages from each original paper. The direction column says whether high values of the signal predicted higher (+) or lower (−) returns, as coded in that dataset.</p>
+  </div>
+</section>
+
+<section id="lessons" class="band sec">
+  <div class="wrap">
+    <h2>Lessons from the zoo</h2>
+    <p class="sub">Hundreds of "significant" factors cannot all be real. These four findings shape how researchers read the evidence today.</p>
+    <div class="lessons">
+      <div><b>Raise the bar</b>With so many tests, some will look significant by luck. Harvey, Liu and Zhu (2016) argue a new factor needs a t-stat above about 3, not 2.</div>
+      <div><b>Premiums shrink after publication</b>McLean and Pontiff (2016) find anomaly returns are about 26% lower out of sample and about 58% lower after publication.</div>
+      <div><b>Implementation matters</b>Hou, Xue and Zhang (2020) find most of 452 anomalies lose significance once microcaps are controlled for, for example by value weighting.</div>
+      <div><b>But many do replicate</b>Chen and Zimmermann (2022) reproduce nearly all clear predictors. Jensen, Kelly and Pedersen (2023) find most factors replicate and hold up globally.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band foot"><div class="wrap">FINA4200 · Trading Lab for teaching. Not investment advice.</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J = {JF: 'Journal of Finance', JFE: 'Journal of Financial Economics', RFS: 'Review of Financial Studies', AR: 'The Accounting Review', JAE: 'Journal of Accounting and Economics', RAS: 'Review of Accounting Studies', JAR: 'Journal of Accounting Research', JFQA: 'Journal of Financial and Quantitative Analysis', MS: 'Management Science', JPE: 'Journal of Political Economy', FAJ: 'Financial Analysts Journal'};
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+let Z = [], shown = 30;
+function hist(el, ax, vals, lo, hi, step, hot, fmt) {
+  const nb = Math.ceil((hi - lo) / step), b = new Array(nb).fill(0);
+  for (const v of vals) { const k = Math.min(nb - 1, Math.max(0, Math.floor((v - lo) / step))); b[k]++; }
+  const mx = Math.max(...b);
+  el.innerHTML = b.map((c, k) => `<i class="${hot(lo + k * step) ? 'hot' : ''}" style="height:${c / mx * 100}%" title="${esc(fmt(lo + k * step))}: ${c}"></i>`).join('');
+  ax.innerHTML = `<span>${esc(fmt(lo))}</span><span>${esc(fmt(lo + (hi - lo) / 2))}</span><span>${esc(fmt(hi))}</span>`;
+}
+function render() {
+  const q = $('#zq').value.trim().toLowerCase(), c = $('#zc').value, d = $('#zd').value, s = $('#zs').value;
+  let rows = Z.filter(x => (!c || x.c === c) && (!d || x.d === d) && (!q || (x.a + ' ' + x.n + ' ' + x.au).toLowerCase().includes(q)));
+  const key = {t: x => -Math.abs(x.t ?? -1), r: x => -(x.r ?? -99), y: x => -(x.y || 0), cites: x => -(x.cites || 0), a: x => x.a.toLowerCase()}[s];
+  rows.sort((a, b) => { const ka = key(a), kb = key(b); return ka < kb ? -1 : ka > kb ? 1 : 0; });
+  $('#zCount').textContent = `${rows.length} predictor${rows.length === 1 ? '' : 's'}`;
+  const tmax = 10;
+  $('#zList').innerHTML = rows.slice(0, shown).map(x => `<details class="zrow"><summary>
+      <span class="zn"><b>${esc(cap(x.n))}</b><span>${esc(x.au)} (${esc(x.y)}) · ${esc(x.a)}</span></span>
+      <span class="zc">${esc(cap(x.c))}</span>
+      <span class="tcell"><span class="tbar"><i class="${Math.abs(x.t) >= 3 ? 'hot' : ''}" style="width:${x.t ? Math.min(100, Math.abs(x.t) / tmax * 100) : 0}%"></i></span></span>
+      <span class="n"><b>${x.t != null ? 't ' + Math.abs(x.t).toFixed(1) : '—'}</b></span></summary>
+      <div class="body"><p>${esc(x.def)}</p>
+      <dl class="facts" style="max-width:520px"><dt>Published in</dt><dd>${esc(J[x.j] || x.j)}, ${esc(x.y)}</dd><dt>Data</dt><dd>${esc(x.d)}</dd><dt>Direction</dt><dd>${x.s > 0 ? 'High signal → higher return (+)' : x.s < 0 ? 'High signal → lower return (−)' : '—'}</dd><dt>Long-short return in paper</dt><dd>${x.r != null ? x.r.toFixed(2) + '% per month' : 'Not reported'}</dd><dt>Evidence in paper</dt><dd>${esc(cap(x.p))}</dd></dl></div></details>`).join('') || '<p style="padding:16px">No predictors match.</p>';
+  $('#zMore').hidden = rows.length <= shown;
+}
+fetch('data/factor_zoo.json').then(r => r.json()).then(j => {
+  Z = j.signals;
+  const ts = Z.filter(x => x.t != null).map(x => Math.abs(x.t)).sort((a, b) => a - b);
+  const yrs = Z.filter(x => x.y).map(x => x.y);
+  const cats = [...new Set(Z.map(x => x.c))].sort();
+  $('#zStats').innerHTML = [[Z.length, 'published predictors'], [cats.length, 'economic categories'], [ts[ts.length >> 1].toFixed(1), 'median original t-stat'], [Math.round(ts.filter(t => t >= 3).length / ts.length * 100) + '%', 'clear the t = 3 hurdle']]
+    .map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  hist($('#hYear'), $('#hYearAx'), yrs, 1970, 2020, 2, () => false, v => String(v));
+  hist($('#hT'), $('#hTAx'), ts, 0, 12, .5, v => v >= 3, v => 't ' + v);
+  $('#zc').insertAdjacentHTML('beforeend', cats.map(c => `<option value="${esc(c)}">${esc(cap(c))}</option>`).join(''));
+  $('#zd').insertAdjacentHTML('beforeend', [...new Set(Z.map(x => x.d))].sort().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
+  render();
+}).catch(() => { $('#zList').innerHTML = '<p style="padding:16px">The factor zoo data could not be loaded.</p>'; });
+for (const id of ['#zq', '#zc', '#zd', '#zs']) $(id).addEventListener('input', () => { shown = 30; render(); });
+$('#zMore').onclick = () => { shown += 30; render(); };
+addEventListener('claude:export', e => e.detail.setRows('#zList', Z.map(x => ({Predictor: x.n, Acronym: x.a, Authors: x.au, Year: x.y, Category: x.c, 'Return %/mo': x.r, 't-stat': x.t}))));
+}
+</script>
+</body>
+</html>

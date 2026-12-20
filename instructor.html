@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructor export</title>
+<meta name="claude:search" content="Instructor page for a classroom trading game. After signing in with Google, the instructor sees every student's real name, nickname, return, Sharpe ratio and activity for a class code, and can download a CSV summary or the full account data as JSON.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site band">
+  <nav class="nav wrap" aria-label="Site">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#e4002b"/><path d="M7 23l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FINA4200 Trading Lab</span></a>
+    <a href="index.html">Home</a>
+    <a href="ranking.html">Ranking</a>
+  </nav>
+</header>
+<main class="band">
+  <div class="rk">
+    <section class="lhero" style="padding-left:0;padding-right:0">
+      <h1>Instructor export</h1>
+      <p>Real names, nicknames and full accounts for one class. Only the Google account named in the database rules can load this data.</p>
+    </section>
+    <div class="lbcard">
+      <div class="quick" style="align-items:end">
+        <div style="flex:1;min-width:180px"><label for="code">Class code</label><input id="code" value="FINA4200" maxlength="24"></div>
+        <button id="signin" class="primary" type="button">Sign in with Google</button>
+        <button id="load" type="button" hidden>Load class</button>
+        <button id="out" type="button" hidden>Sign out</button>
+      </div>
+      <p id="msg" class="msg" role="status"></p>
+    </div>
+    <div id="res" hidden>
+      <div id="stats" class="stats"></div>
+      <div class="quick"><button id="csv" class="primary" type="button">Download CSV summary</button><button id="json" type="button">Download full data (JSON)</button></div>
+      <div class="lbcard" style="margin-top:14px">
+        <div class="scroll"><table id="tbl" class="stack"><thead><tr><th class="n">Rank</th><th>Real name</th><th>Nickname</th><th class="n">Return</th><th class="n">Sharpe</th><th class="n">Trades</th><th>Last active</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">FINA4200 · Instructor only.</div></footer>
+<script src="config.js"></script>
+<script type="module">
+import * as C from './cloud.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => v == null || !isFinite(v) ? '' : (v >= 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+let rows = [];
+const msg = (t, err) => { $('#msg').textContent = t; $('#msg').className = 'msg' + (err ? ' err' : ''); };
+async function show() {
+  const u = await C.instructorUser();
+  $('#signin').hidden = !!u; $('#load').hidden = $('#out').hidden = !u;
+  if (u) msg(`Signed in as ${u.email}.`);
+}
+function parse(a) { let s = {}; try { s = JSON.parse(a.state); } catch (e) { /* bad record */ } return s; }
+async function load() {
+  msg('Loading…');
+  try {
+    const acc = await C.loadAccounts($('#code').value);
+    rows = acc.map(a => { const s = parse(a); return {uid: a.uid, name: a.name, nick: a.nick, market: a.market, ret: s.summary?.ret ?? null, sharpe: s.summary?.sharpe ?? null, mdd: s.summary?.mdd ?? null,
+      equity: s.summary ? (1 + s.summary.ret) * (s.settings?.cash || 1e6) : null, trades: s.trades?.length || 0, positions: Object.keys(s.pos || {}).length, updatedAt: a.updatedAt, state: s}; })
+      .sort((a, b) => (b.ret ?? -9) - (a.ret ?? -9));
+    $('#res').hidden = false;
+    $('#stats').innerHTML = [['Students', rows.length], ['Median return', pct(rows.length ? rows[rows.length >> 1].ret : null)], ['Best', pct(rows[0]?.ret)], ['Total trades', rows.reduce((a, r) => a + r.trades, 0)]]
+      .map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+    $('#tbl tbody').innerHTML = rows.map((r, k) => `<tr><td class="n">${k + 1}</td><td>${esc(r.name)}</td><td>${esc(r.nick)}</td><td class="n">${pct(r.ret)}</td><td class="n">${r.sharpe == null ? '—' : (+r.sharpe).toFixed(2)}</td><td class="n">${r.trades}</td><td>${esc(r.updatedAt ? new Date(r.updatedAt).toLocaleString() : '')}</td></tr>`).join('') || '<tr><td colspan="7">No students in this class yet.</td></tr>';
+    msg(`Loaded ${rows.length} student${rows.length === 1 ? '' : 's'} in class ${$('#code').value.toUpperCase()}.`);
+  } catch (e) { msg(/permission/i.test(e.message) ? 'This Google account is not allowed to read class data. Check the email in the Firestore rules.' : 'Could not load: ' + e.message, true); }
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+$('#csv').onclick = () => download(`fina4200-${$('#code').value}-summary.csv`, ['rank,real_name,nickname,return,sharpe,max_drawdown,account_value,trades,positions,market,last_active', ...rows.map((r, k) => [k + 1, r.name, r.nick, r.ret, r.sharpe, r.mdd, r.equity && r.equity.toFixed(2), r.trades, r.positions, r.market, r.updatedAt].map(q).join(','))].join('\n'), 'text/csv');
+$('#json').onclick = () => download(`fina4200-${$('#code').value}-full.json`, JSON.stringify(rows.map(({state, ...r}) => ({...r, account: state})), null, 1), 'application/json');
+$('#signin').onclick = async () => { try { await C.instructorSignIn(); await show(); await load(); } catch (e) { msg('Sign-in did not finish: ' + e.message, true); } };
+$('#load').onclick = load;
+$('#out').onclick = async () => { await C.signOut(); rows = []; $('#res').hidden = true; await show(); msg('Signed out.'); };
+if (!C.cloudEnabled()) msg('Firebase is not set up in config.js.', true); else show();
+</script>
+</body>
+</html>

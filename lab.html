@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FINA4200 Trading Lab</title>
+<meta name="claude:search" content="A classroom stock trading simulator with a simulated market of 40 fictional stocks. Students buy and sell shares, advance the market day by day, and use a factor lab to build and backtest value, size, momentum, quality and low-volatility portfolios, then deploy them and compare results on a class leaderboard. Black header, white work area, red accent, like a trading terminal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top band">
+  <nav class="nav" aria-label="Site">
+    <a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#e4002b"/><path d="M7 23l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FINA4200 Trading Lab</span></a>
+    <a href="index.html">Home</a>
+    <a href="lab.html" class="on">Trading</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="learn.html">Factor knowledge</a>
+    <button id="btnSettings" class="ghost" type="button" aria-label="Account and class settings"><span id="who">Guest</span> · <span id="classCode">FINA4200</span></button>
+  </nav>
+  <div class="status">
+    <div class="eq"><span class="lbl">Account value</span><b id="sEq">$0</b><span id="sRet" class="chg">0.0%</span></div>
+    <div><span class="lbl">Cash</span><b id="sCash">$0</b></div>
+    <div><span class="lbl">Market date</span><b id="sDate">—</b><span id="sDay" class="sub"></span></div>
+    <div class="clock">
+      <button id="adv1" type="button">Next day</button>
+      <button id="adv5" type="button">+1 week</button>
+      <button id="adv21" type="button">+1 month</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#trade" data-tab="trade">Trade</a>
+    <a href="#factor-lab" data-tab="factor-lab">Factor lab</a>
+    <a href="#portfolio" data-tab="portfolio">Portfolio</a>
+  </nav>
+</header>
+
+<p id="demoNote" class="note band" hidden>You're looking at a sample account that already holds a few trades and a factor strategy. Open <b>Settings</b> (your name, top right) and reset it to start from $1,000,000 in cash.</p>
+
+<main>
+<!-- TRADE -->
+<section id="v-trade" class="view band">
+  <div class="tradegrid">
+    <div class="list">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search ticker or name" aria-label="Search stocks">
+        <select id="sector" aria-label="Sector"></select>
+      </div>
+      <div class="scroll tblwrap">
+        <table id="stockTbl">
+          <thead><tr><th>Stock</th><th>1 month</th><th class="n">Price</th><th class="n">Day</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="detail">
+      <div class="dhead">
+        <div><h2 id="dTicker">—</h2><p id="dName" class="sub"></p></div>
+        <div class="dprice"><b id="dPrice"></b><span id="dChg" class="chg"></span></div>
+      </div>
+      <div class="ranges" role="group" aria-label="Chart range">
+        <button data-r="21" type="button">1M</button><button data-r="63" type="button">3M</button><button data-r="252" type="button" class="on">1Y</button><button data-r="756" type="button">3Y</button>
+      </div>
+      <svg id="dChart" class="chart" role="img" aria-label="Price chart"></svg>
+      <div class="split">
+        <div>
+          <h3>Factor profile</h3>
+          <p class="sub">Z-scores against the other 39 stocks today. Right of centre means the stock looks more like that factor's "long" side.</p>
+          <div id="dFactors" class="zbars"></div>
+          <dl id="dFacts" class="facts"></dl>
+        </div>
+        <form id="ticket" class="ticket">
+          <h3>Order ticket</h3>
+          <div class="seg" role="group" aria-label="Side">
+            <button type="button" data-side="buy" class="on">Buy</button>
+            <button type="button" data-side="sell">Sell / short</button>
+          </div>
+          <label for="qty">Shares</label>
+          <input id="qty" type="number" min="1" step="1" value="100" inputmode="numeric">
+          <div class="quick"><button type="button" data-amt="10000">$10k</button><button type="button" data-amt="50000">$50k</button><button type="button" data-amt="100000">$100k</button><button type="button" data-amt="close">Close position</button></div>
+          <dl class="facts">
+            <dt>Order type</dt><dd id="tType">Market, fills at today's close</dd>
+            <dt>Estimated value</dt><dd id="tVal">—</dd>
+            <dt>Commission</dt><dd id="tFee">—</dd>
+            <dt>You hold</dt><dd id="tHold">—</dd>
+          </dl>
+          <button id="place" class="primary" type="submit">Place order</button>
+          <p id="tMsg" class="msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACTOR LAB -->
+<section id="v-factor-lab" class="view band" hidden>
+  <div class="labgrid">
+    <form id="lab" class="controls">
+      <h2>Build a factor strategy</h2>
+      <p class="sub">Each stock gets a score: the weighted sum of its factor z-scores. The strategy buys the highest scores and, in long-short mode, shorts the lowest.</p>
+      <div class="presets" role="group" aria-label="Presets">
+        <button type="button" data-p="value">Value</button><button type="button" data-p="mom">Momentum</button><button type="button" data-p="qmj">Quality</button><button type="button" data-p="lowvol">Low vol</button><button type="button" data-p="multi">Multi-factor</button>
+      </div>
+      <div id="sliders"></div>
+      <div class="row2">
+        <div><label for="style">Portfolio</label>
+          <select id="style"><option value="ls">Long-short (dollar neutral)</option><option value="lo">Long only</option></select></div>
+        <div><label for="frac">Stocks per leg</label>
+          <select id="frac"><option value="0.1">Top 10% (4)</option><option value="0.2" selected>Top 20% (8)</option><option value="0.33">Top third (13)</option></select></div>
+        <div><label for="freq">Rebalance</label>
+          <select id="freq"><option value="21" selected>Monthly</option><option value="63">Quarterly</option></select></div>
+        <div><label for="wt">Weighting</label>
+          <select id="wt"><option value="eq">Equal weight</option><option value="cap">Market-cap weight</option></select></div>
+      </div>
+      <div class="deploy">
+        <h3>Trade it in your account</h3>
+        <label for="alloc">Allocate <b id="allocV">30%</b> of account value</label>
+        <input id="alloc" type="range" min="5" max="100" step="5" value="30">
+        <label class="chk"><input id="auto" type="checkbox" checked> Rebalance automatically as the market moves</label>
+        <button id="deployBtn" class="primary" type="button">Deploy strategy</button>
+        <p id="labMsg" class="msg" role="status"></p>
+      </div>
+    </form>
+    <div class="results">
+      <h2 id="btTitle">Backtest</h2>
+      <p id="btSub" class="sub"></p>
+      <div id="btStats" class="stats"></div>
+      <svg id="btChart" class="chart tall" role="img" aria-label="Backtest growth of $1"></svg>
+      <div class="split">
+        <div>
+          <h3>Factor exposures</h3>
+          <p class="sub">Regression of daily strategy returns on the market and the five class factors. Alpha is what the factors don't explain.</p>
+          <div id="btReg" class="zbars"></div>
+        </div>
+        <div>
+          <h3>Holdings at next rebalance</h3>
+          <div class="scroll"><table id="btHold"><thead><tr><th>Stock</th><th class="n">Score</th><th class="n">Weight</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+      <details class="explain">
+        <summary>What the five factors mean here</summary>
+        <dl class="facts wide">
+          <dt>Value</dt><dd>High book-to-market. Cheap stocks relative to accounting value (HML).</dd>
+          <dt>Size</dt><dd>Small market cap. Positive weight tilts to small firms (SMB).</dd>
+          <dt>Momentum</dt><dd>Return from 12 months ago to 1 month ago, skipping the latest month (UMD).</dd>
+          <dt>Quality</dt><dd>High return on equity. Profitable firms (RMW).</dd>
+          <dt>Low vol</dt><dd>Low realized volatility over the past year (BAB-style).</dd>
+        </dl>
+        <p class="sub">Market data is simulated from a factor model, so results are for learning, not a forecast of real markets. Sharpe ratios use a 3% risk-free rate.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="v-portfolio" class="view band" hidden>
+  <div class="pcard">
+  <div id="pStats" class="stats"></div>
+  <svg id="pChart" class="chart tall" role="img" aria-label="Account value versus market"></svg>
+  </div>
+  <div class="split">
+    <div class="pcard">
+      <h3>Positions</h3>
+      <div class="scroll"><table id="pPos" class="stack"><thead><tr><th>Stock</th><th class="n">Shares</th><th class="n">Value</th><th class="n">Weight</th><th class="n">Gain</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="pcard">
+      <h3>Your account data</h3>
+      <p class="sub">Your account is saved in this browser and on the class server. Download a copy of your trades and positions any time. The class ranking shows only your nickname and performance.</p>
+      <p id="syncMsg" class="sub"></p>
+      <div class="quick"><button id="subDl" class="primary" type="button">Download my data</button><button id="subCopy" type="button">Copy as text</button></div>
+      <p id="subMsg" class="msg" role="status"></p>
+      <h3>Your factor tilt</h3>
+      <p class="sub">Position-weighted average z-score of what you hold, net of shorts.</p>
+      <div id="pTilt" class="zbars"></div>
+      <div id="pStrat"></div>
+    </div>
+  </div>
+  <div class="pcard">
+  <h3>Trade history</h3>
+  <div class="scroll"><table id="pTrades" class="stack"><thead><tr><th>Date</th><th>Stock</th><th class="n">Shares</th><th class="n">Price</th><th class="n">Fee</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+
+</main>
+
+<footer class="band foot" id="mkLabel">FINA4200 · Simulated market for teaching.</footer>
+
+<dialog id="dlg">
+  <form id="setForm" method="dialog">
+    <h2>Account and class</h2>
+    <label for="fSrc">Market</label>
+    <select id="fSrc"><option value="live">Real prices, live (updates each trading day)</option><option value="replay">Real prices, replay the last 2 years</option><option value="sim">Simulated market</option></select>
+    <label for="fName">Real name (only your instructor sees this)</label>
+    <input id="fName" maxlength="60" autocomplete="name">
+    <label for="fNick">Nickname shown on the ranking</label>
+    <input id="fNick" maxlength="24" autocomplete="nickname">
+    <label for="fCode">Class code</label>
+    <input id="fCode" maxlength="24">
+    <p class="sub">Everyone with the same class code trades the same market.</p>
+    <div class="row2">
+      <div><label for="fCash">Starting cash</label><input id="fCash" type="number" min="10000" step="10000"></div>
+      <div><label for="fBps">Commission (bps)</label><input id="fBps" type="number" min="0" max="100" step="1"></div>
+    </div>
+    <label class="chk"><input id="fShort" type="checkbox"> Allow short selling</label>
+    <div class="dbtns">
+      <button id="fReset" type="button" class="danger">Reset account</button>
+      <span></span>
+      <button value="cancel" type="button" id="fCancel">Cancel</button>
+      <button id="fSave" type="button" class="primary">Save</button>
+    </div>
+    <p id="fMsg" class="msg"></p>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
